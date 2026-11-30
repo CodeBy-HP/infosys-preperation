@@ -1,4 +1,6 @@
+typedef long long ll;
 
+constexpr int MOD = 1e9 + 7;
 
 // LOWER BOUND
 vector<int> v = {1, 2, 2, 2, 4, 5, 7};
@@ -23,10 +25,10 @@ bool exists = binary_search(v.begin(), v.end(), x);
 
 // USES
 // First element >= x
-auto lb = lower_bound(v.begin(), v.end(), x);
+int idx = lower_bound(v.begin(), v.end(), x) - v.begin();
 
 // First element > x
-auto ub = upper_bound(v.begin(), v.end(), x);
+int idx = upper_bound(v.begin(), v.end(), x) - v.begin();
 
 // Number of elements equal to x
 int count = ub - lb;
