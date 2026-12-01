@@ -89,55 +89,31 @@ public:
     }
     
     // Approach 2: Iterative DP with state machine (k+1 states)
-    int maxScoreIterative(vector<int>& nums, int k) {
-        int n = nums.size();
-        
-        // dp[state] = max earnings with 'state' items picked mod k
-        // state k+1 special: just triggered checkpoint, next item doubles
-        vector<int> dp(k + 2, INT_MIN);
-        dp[0] = 0; // Start state: 0 items picked
-        
-        for (int val : nums) {
-            vector<int> newDp = dp;
-            
-            // Try taking current element from each state
-            for (int state = 0; state <= k + 1; state++) {
-                if (dp[state] == INT_MIN) continue;
-                
-                int value = val;
-                int nextState;
-                
-                if (state == 0) {
-                    // First pick
-                    value = val;
-                    nextState = (k == 1) ? k : 1;
-                } else if (state == k) {
-                    // Just reached checkpoint, next gets doubled
-                    value = 2 * val;
-                    nextState = (k == 1) ? k : 1;
-                } else if (state < k - 1) {
-                    // Regular state
-                    value = val;
-                    nextState = state + 1;
-                } else { // state == k - 1
-                    // About to reach checkpoint
-                    value = val;
-                    nextState = k;
-                }
-                
-                newDp[nextState] = max(newDp[nextState], dp[state] + value);
-            }
-            
-            dp = newDp;
+    long long maxScoreClean(const vector<long long>& nums, int k) {
+    const long long NEG_INF = -4e18;
+    // dp[0] = 0 items picked (empty)
+    // dp[1..k] = 1..k items picked in current cycle (dp[k] = trigger active!)
+    vector<long long> dp(k + 1, NEG_INF);
+    dp[0] = 0;
+
+    for (long long val : nums) {
+        vector<long long> newDp = dp;
+
+        for (int state = 0; state <= k; ++state) {
+            if (dp[state] == NEG_INF) continue;
+
+            // Only items immediately following state == k get doubled
+            long long gain = (state == k) ? 2LL * val : val;
+            int nextState = (state % k) + 1; // Wraps k -> 1 (and 0 -> 1, even for k = 1)
+
+            newDp[nextState] = max(newDp[nextState], dp[state] + gain);
         }
-        
-        int result = 0;
-        for (int state = 0; state <= k + 1; state++) {
-            result = max(result, dp[state]);
-        }
-        
-        return result;
+
+        dp = move(newDp);
     }
+
+    return *max_element(dp.begin(), dp.end());
+}
 };
 
 int main() {
