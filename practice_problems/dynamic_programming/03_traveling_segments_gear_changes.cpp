@@ -7,6 +7,85 @@
 
 using namespace std;
 
+
+
+#include <iostream>
+#include <vector>
+#include <cstring>
+#include <cmath>
+#include <algorithm>
+using namespace std;
+
+const long long INF = 1e18;
+
+// Recursive Solution
+
+// 10001 x 1001 x 8 bytes = ~80 MB each (160 MB total, well under 256 MB limit)
+long long memoUp[10001][1001];
+long long memoDown[10001][1001];
+
+int N, G;
+long long s;
+vector<long long> slope, length;
+
+long long goUp(int i, int g);
+long long goDown(int i, int g);
+
+// Helper: cost of riding segment i in gear g, then continuing to segment i + 1
+long long rideAndContinue(int i, int g) {
+    long long rideCost = llabs(slope[i] - g) * length[i];
+    if (i + 1 == N) return rideCost; // Finished all segments!
+
+    // At the next segment, we can either shift up, shift down, or stay at g
+    return rideCost + min(goUp(i + 1, g), goDown(i + 1, g));
+}
+
+// Allowed to either RIDE segment i at gear g, or shift UP to g + 1
+long long goUp(int i, int g) {
+    if (g > G) return INF;
+    if (memoUp[i][g] != -1) return memoUp[i][g];
+
+    long long rideNow  = rideAndContinue(i, g);
+    long long shiftUp  = (g + 1 <= G) ? (s + goUp(i, g + 1)) : INF;
+
+    return memoUp[i][g] = min(rideNow, shiftUp);
+}
+
+// Allowed to either RIDE segment i at gear g, or shift DOWN to g - 1
+long long goDown(int i, int g) {
+    if (g < 1) return INF;
+    if (memoDown[i][g] != -1) return memoDown[i][g];
+
+    long long rideNow   = rideAndContinue(i, g);
+    long long shiftDown = (g - 1 >= 1) ? (s + goDown(i, g - 1)) : INF;
+
+    return memoDown[i][g] = min(rideNow, shiftDown);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    if (!(cin >> N >> G >> s)) return 0;
+    slope.resize(N);
+    length.resize(N);
+    for (int i = 0; i < N; ++i) {
+        cin >> slope[i] >> length[i];
+    }
+
+    memset(memoUp, -1, sizeof(memoUp));
+    memset(memoDown, -1, sizeof(memoDown));
+
+    // Starting gear for segment 0 is free, so try every starting gear g
+    long long ans = INF;
+    for (int g = 1; g <= G; ++g) {
+        ans = min(ans, rideAndContinue(0, g));
+    }
+
+    cout << ans << "\n";
+    return 0;
+}
+
 class Solution {
     static constexpr long long INF = 1e18;
 

@@ -54,3 +54,12 @@ int mn = *min_element(v.begin(), v.end());
 sort(v.begin(), v.end(), greater<int>());
 sort(v.rbegin(), v.rend());
 
+
+
+// Fixed 4D array: ~108 MB (well below 256 MB OA limit)
+int memo[501][168][168][2];
+memset(memo, -1, sizeof(memo));
+
+
+// we can declare functions like this 
+long long goUp(int i, int g);
